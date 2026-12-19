@@ -18,7 +18,7 @@ export interface SiteConfig {
 export const SITE: SiteConfig = {
   name: 'Davi Santos',
   handle: '@davisantx',
-  title: 'Davi Santos',
+  title: 'davisantx',
   description: 'Construo soluções de software úteis, escaláveis e performáticas.',
   bio: 'Construo soluções de software úteis, escaláveis e performáticas.',
   url: 'https://davisantx.github.io',
