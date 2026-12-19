@@ -16,3 +16,7 @@ npm-debug.log*
 # Sistema e editores
 .DS_Store
 Thumbs.db
+
+# Exemplos locais de referência
+src/content/posts/ex/
+src/content/projects-example.json
