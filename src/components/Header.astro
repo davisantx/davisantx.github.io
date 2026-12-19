@@ -1,0 +1,22 @@
+---
+import { SITE } from '@/config';
+
+const pathname = Astro.url.pathname;
+const isPosts = pathname === '/' || pathname.startsWith('/posts');
+const isProjetos = pathname.startsWith('/projetos');
+const isTags = pathname.startsWith('/tags');
+const isSobre = pathname.startsWith('/sobre');
+---
+
+<header class="site-header">
+  <a class="site-brand" href="/" aria-label={`Página inicial de ${SITE.name}`}>
+    <span class="site-brand-prefix" aria-hidden="true">~/</span>{SITE.handle}
+  </a>
+
+  <nav class="site-nav" aria-label="Navegação principal">
+    <a href="/" aria-current={isPosts ? 'page' : undefined}>posts</a>
+    <a href="/projetos/" aria-current={isProjetos ? 'page' : undefined}>projetos</a>
+    <a href="/tags/" aria-current={isTags ? 'page' : undefined}>tags</a>
+    <a href="/sobre/" aria-current={isSobre ? 'page' : undefined}>sobre</a>
+  </nav>
+</header>

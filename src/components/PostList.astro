@@ -1,0 +1,36 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatIsoDate } from '@/lib/posts';
+
+interface Props {
+  posts: readonly CollectionEntry<'posts'>[];
+  emptyMessage?: string | undefined;
+}
+
+const {
+  posts,
+  emptyMessage = 'Nenhum post publicado ainda.',
+} = Astro.props;
+---
+
+{
+  posts.length === 0 ? (
+    <p class="empty-state">{emptyMessage}</p>
+  ) : (
+    <ul class="post-list">
+      {posts.map((post) => {
+        const isoDate = formatIsoDate(post.data.pubDate);
+        return (
+          <li class="post-item">
+            <time class="post-date" datetime={isoDate}>
+              {isoDate}
+            </time>
+            <a class="post-link" href={`/posts/${post.id}/`}>
+              {post.data.title}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  )
+}

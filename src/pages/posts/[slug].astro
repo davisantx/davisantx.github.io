@@ -1,0 +1,115 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  estimateReadingTimeMinutes,
+  filterPublishedPosts,
+  formatIsoDate,
+  formatPtBrDate,
+  getAdjacentPosts,
+  slugifyTag,
+  type AdjacentPosts,
+} from '@/lib/posts';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  adjacent: AdjacentPosts<CollectionEntry<'posts'>>;
+}
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection('posts');
+  const published = filterPublishedPosts(allPosts);
+
+  return published.map((post) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      adjacent: getAdjacentPosts(published, post.id),
+    },
+  }));
+}
+
+const { post, adjacent } = Astro.props;
+const { Content } = await render(post);
+
+const pubIso = formatIsoDate(post.data.pubDate);
+const pubFormatted = formatPtBrDate(post.data.pubDate);
+const updatedIso = post.data.updatedDate ? formatIsoDate(post.data.updatedDate) : undefined;
+const updatedFormatted = post.data.updatedDate ? formatPtBrDate(post.data.updatedDate) : undefined;
+const readingMinutes = estimateReadingTimeMinutes(post.body);
+const uniqueTags = Array.from(
+  new Map(
+    post.data.tags
+      .map((tag) => [slugifyTag(tag), tag.trim().toLowerCase()] as const)
+      .filter(([slug]) => slug.length > 0),
+  ).entries(),
+);
+---
+
+<BaseLayout title={post.data.title} description={post.data.description} ogType="article">
+  <a class="back-link" href="/">← voltar</a>
+
+  <article>
+    <header class="article-header">
+      <h1 class="article-title">{post.data.title}</h1>
+      <p class="article-meta">
+        <time datetime={pubIso}>{pubFormatted}</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>{readingMinutes}{' '}min de leitura</span>
+        {
+          updatedIso && updatedFormatted && (
+            <>
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <span>
+                atualizado em{' '}<time datetime={updatedIso}>{updatedFormatted}</time>
+              </span>
+            </>
+          )
+        }
+      </p>
+
+      {
+        uniqueTags.length > 0 && (
+          <ul class="article-tags" aria-label="Tags do artigo">
+            {uniqueTags.map(([slug, label]) => (
+              <li>
+                <a href={`/tags/${slug}/`}>#{label}</a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+
+  {
+    (adjacent.prev || adjacent.next) && (
+      <nav class="article-nav" aria-label="Navegação entre artigos">
+        <div class="article-nav-item">
+          {adjacent.prev && (
+            <>
+              <span class="article-nav-label">← anterior</span>
+              <a class="article-nav-title" href={`/posts/${adjacent.prev.id}/`}>
+                {adjacent.prev.data.title}
+              </a>
+            </>
+          )}
+        </div>
+        <div class="article-nav-item article-nav-next">
+          {adjacent.next && (
+            <>
+              <span class="article-nav-label">próximo →</span>
+              <a class="article-nav-title" href={`/posts/${adjacent.next.id}/`}>
+                {adjacent.next.data.title}
+              </a>
+            </>
+          )}
+        </div>
+      </nav>
+    )
+  }
+</BaseLayout>

@@ -1,0 +1,40 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import PostList from '@/components/PostList.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { collectTagSummaries, filterPublishedPosts } from '@/lib/posts';
+
+interface Props {
+  label: string;
+  posts: readonly CollectionEntry<'posts'>[];
+}
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection('posts');
+  const published = filterPublishedPosts(allPosts);
+  const tags = collectTagSummaries(published);
+
+  return tags.map((tag) => ({
+    params: { tag: tag.slug },
+    props: {
+      label: tag.label,
+      posts: tag.posts,
+    },
+  }));
+}
+
+const { label, posts } = Astro.props;
+---
+
+<BaseLayout title={`#${label}`} description={`Posts marcados com #${label}.`}>
+  <a class="back-link" href="/tags/">← todas as tags</a>
+
+  <header class="page-header">
+    <h1 class="page-title">#{label}</h1>
+    <p class="page-subtitle">
+      {posts.length}{' '}{posts.length === 1 ? 'post publicado' : 'posts publicados'}
+    </p>
+  </header>
+
+  <PostList posts={posts} />
+</BaseLayout>

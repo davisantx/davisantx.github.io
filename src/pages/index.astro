@@ -1,0 +1,40 @@
+---
+import { getCollection } from 'astro:content';
+import PostList from '@/components/PostList.astro';
+import { SITE } from '@/config';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { filterPublishedPosts } from '@/lib/posts';
+
+const allPosts = await getCollection('posts');
+const posts = filterPublishedPosts(allPosts);
+---
+
+<BaseLayout description={SITE.description}>
+  <section class="intro" aria-label="Apresentação">
+    <h1 class="intro-title">{SITE.name}</h1>
+    <p class="intro-bio">{SITE.bio}</p>
+    <ul class="intro-links" aria-label="Links pessoais">
+      {
+        SITE.links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              target={link.external ? '_blank' : undefined}
+              rel={link.external ? 'noopener noreferrer' : undefined}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="escritos-heading">
+    <div class="section-head">
+      <h2 id="escritos-heading" class="section-title">escritos</h2>
+      <span class="section-count">{posts.length}</span>
+    </div>
+    <PostList posts={posts} />
+  </section>
+</BaseLayout>

@@ -1,0 +1,40 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { collectTagSummaries, filterPublishedPosts } from '@/lib/posts';
+
+const allPosts = await getCollection('posts');
+const published = filterPublishedPosts(allPosts);
+const tags = collectTagSummaries(published);
+---
+
+<BaseLayout title="Tags" description="Assuntos e temas abordados nos textos publicados.">
+  <a class="back-link" href="/">← voltar</a>
+
+  <header class="page-header">
+    <h1 class="page-title">tags</h1>
+    <p class="page-subtitle">
+      {tags.length}{' '}{tags.length === 1 ? 'assunto catalogado' : 'assuntos catalogados'}
+    </p>
+  </header>
+
+  {
+    tags.length === 0 ? (
+      <p class="empty-state">Nenhuma tag cadastrada ainda.</p>
+    ) : (
+      <ul class="tag-index">
+        {tags.map((tag) => (
+          <li class="tag-row">
+            <a class="tag-row-link" href={`/tags/${tag.slug}/`}>
+              #{tag.label}
+            </a>
+            <span class="tag-row-leader" aria-hidden="true" />
+            <span class="tag-row-count">
+              {tag.count}{' '}{tag.count === 1 ? 'post' : 'posts'}
+            </span>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</BaseLayout>

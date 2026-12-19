@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { sortProjects } from '@/lib/projects';
+
+const projects = sortProjects(await getCollection('projects'));
+---
+
+<BaseLayout
+  title="Projetos"
+  description="Projetos, ferramentas e experimentos desenvolvidos por Davi Santos."
+>
+  <a class="back-link" href="/">← voltar</a>
+
+  <header class="page-header">
+    <h1 class="page-title">projetos</h1>
+    <p class="page-subtitle">
+      {projects.length}{' '}{projects.length === 1 ? 'projeto listado' : 'projetos listados'}
+    </p>
+  </header>
+
+  {
+    projects.length === 0 ? (
+      <p class="empty-state">Nenhum projeto listado ainda.</p>
+    ) : (
+      <ul class="project-list">
+        {projects.map(({ data: project }) => {
+          const primaryHref = project.demoUrl ?? project.repoUrl;
+          return (
+            <li class="project-item">
+              <div class="project-head">
+                <h2 class="project-name">
+                  {primaryHref ? (
+                    <a href={primaryHref} target="_blank" rel="noopener noreferrer">
+                      {project.name}
+                    </a>
+                  ) : (
+                    project.name
+                  )}
+                </h2>
+                <div class="project-meta">
+                  <span class="project-year">{project.year}</span>
+                  <span class="meta-sep" aria-hidden="true">·</span>
+                  <span class="project-status" data-status={project.status}>
+                    {project.status}
+                  </span>
+                </div>
+              </div>
+
+              <p class="project-desc">{project.description}</p>
+
+              <div class="project-foot">
+                <ul class="project-stack" aria-label={`Tecnologias de ${project.name}`}>
+                  {project.stack.map((tech) => (
+                    <li>{tech}</li>
+                  ))}
+                </ul>
+
+                {
+                  (project.demoUrl || project.repoUrl) && (
+                    <div class="project-links">
+                      {project.demoUrl && (
+                        <a href={project.demoUrl} target="_blank" rel="noopener noreferrer">
+                          acessar ↗
+                        </a>
+                      )}
+                      {project.repoUrl && (
+                        <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+                          código ↗
+                        </a>
+                      )}
+                    </div>
+                  )
+                }
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    )
+  }
+</BaseLayout>
